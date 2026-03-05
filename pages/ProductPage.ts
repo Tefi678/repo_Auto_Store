@@ -1,19 +1,30 @@
 import { BasePage } from './BasePage';
+import { expect } from '@playwright/test';
 
 export class ProductPage extends BasePage {
-    private readonly accessoriesTab = '#category-6';
+    private readonly accessoriesMenu = 'text=Accessories';
     private readonly firstProduct = '.product-miniature';
     private readonly quantityInput = '#quantity_wanted';
     private readonly addBtn = '.add-to-cart';
 
-    async irAAccesorios() {
-        await this.page.click(this.accessoriesTab);
+    async seleccionarAccesorios() {
+        // Paso 7: Click en accesorios
+        await this.page.click(this.accessoriesMenu);
     }
 
-    async agregarProductoConCantidad(qty: string) {
+    async agregarProducto(cantidad: string) {
+        // Paso 8: Click en un producto
         await this.page.locator(this.firstProduct).first().click();
-        await this.page.fill(this.quantityInput, qty);
+        // Paso 9: Agregar cantidad 5
+        await this.page.fill(this.quantityInput, cantidad);
+        // Paso 10: Click en Add to Cart
         await this.page.click(this.addBtn);
-        await this.page.waitForSelector('#myModalLabel');
+    }
+
+    async verificarCarrito() {
+        // Paso 11: Verificar cantidad en el modal antes de seguir
+        const modalQty = this.page.locator('.product-quantity strong');
+        await modalQty.waitFor({ state: 'visible' });
+        await expect(modalQty).toContainText('5');
     }
 }
